@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ultra Proxy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #222 0, #000 55%, #000 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(10, 10, 10, 0.9);
+      border-radius: 24px;
+      padding: 32px 28px 28px;
+      box-shadow:
+        0 0 40px rgba(0, 0, 0, 0.9),
+        0 0 60px rgba(255, 153, 0, 0.25);
+      border: 1px solid rgba(255, 153, 0, 0.35);
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* GFX background orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(40px);
+      opacity: 0.35;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    .orb.orb-orange {
+      width: 260px;
+      height: 260px;
+      background: #ff9900;
+      top: -80px;
+      right: -40px;
+      animation: float1 10s ease-in-out infinite alternate;
+    }
+
+    .orb.orb-purple {
+      width: 220px;
+      height: 220px;
+      background: #ff3c7d;
+      bottom: -60px;
+      left: -40px;
+      animation: float2 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes float1 {
+      from { transform: translate3d(0, 0, 0); }
+      to   { transform: translate3d(-20px, 20px, 0); }
+    }
+
+    @keyframes float2 {
+      from { transform: translate3d(0, 0, 0); }
+      to   { transform: translate3d(20px, -20px, 0); }
+    }
+
+    header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .logo-main {
+      font-size: 2.6rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow:
+        0 0 10px rgba(255, 255, 255, 0.6),
+        0 0 20px rgba(255, 153, 0, 0.8);
+    }
+
+    .logo-tag {
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff9900, #ff3c7d);
+      color: #000;
+      box-shadow:
+        0 0 12px rgba(255, 153, 0, 0.9),
+        0 0 24px rgba(255, 60, 125, 0.7);
+    }
+
+    .badge {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.6);
+      color: #ffb84d;
+      box-shadow: 0 0 10px rgba(255, 153, 0, 0.4);
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .content {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .left {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .title {
+      font-size: 2.1rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .title span {
+      color: #ff9900;
+      text-shadow:
+        0 0 10px rgba(255, 153, 0, 0.9),
+        0 0 20px rgba(255, 153, 0, 0.7);
+    }
+
+    .subtitle {
+      font-size: 0.98rem;
+      color: #d0d0d0;
+      max-width: 420px;
+    }
+
+    .glow-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff9900, #ff3c7d, #ff9900);
+      box-shadow:
+        0 0 12px rgba(255, 153, 0, 0.9),
+        0 0 24px rgba(255, 60, 125, 0.7);
+      margin: 4px 0 10px;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: #bbbbbb;
+    }
+
+    .stat-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .stat-pill strong {
+      color: #ffb84d;
+    }
+
+    .right {
+      background: radial-gradient(circle at top left, rgba(255, 153, 0, 0.25), rgba(0, 0, 0, 0.9));
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 0 20px rgba(0, 0, 0, 0.9),
+        0 0 30px rgba(255, 153, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: #9be58b;
+    }
+
+    .status-dot span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #00ff6a;
+      box-shadow: 0 0 10px rgba(0, 255, 106, 0.9);
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: #f0f0f0;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .input-row input[type="url"] {
+      flex: 1;
+    }
+
+    input[type="url"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 0.95rem;
+      outline: none;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+      transition: border 0.2s, box-shadow 0.2s, transform 0.1s;
+    }
+
+    input[type="url"]::placeholder {
+      color: #777777;
+    }
+
+    input[type="url"]:focus {
+      border-color: #ff9900;
+      box-shadow:
+        0 0 10px rgba(255, 153, 0, 0.7),
+        0 0 20px rgba(255, 60, 125, 0.5);
+      transform: translateY(-1px);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, #ff9900, #ff3c7d);
+      color: #000000;
+      box-shadow:
+        0 0 16px rgba(255, 153, 0, 0.9),
+        0 0 30px rgba(255, 60, 125, 0.7);
+      transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, filter 0.08s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -40%;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+      transform: skewX(-25deg) translateX(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    button:hover {
+      transform: translateY(-1px) scale(1.02);
+      filter: brightness(1.05);
+      box-shadow:
+        0 0 22px rgba(255, 153, 0, 1),
+        0 0 40px rgba(255, 60, 125, 0.9);
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow:
+        0 0 10px rgba(255, 153, 0, 0.7),
+        0 0 20px rgba(255, 60, 125, 0.6);
+    }
+
+    button.glow-swipe:hover::after {
+      animation: swipe 0.6s ease-out forwards;
+    }
+
+    @keyframes swipe {
+      0% {
+        transform: skewX(-25deg) translateX(-100%);
+        opacity: 0;
+      }
+      40% {
+        opacity: 1;
+      }
+      100% {
+        transform: skewX(-25deg) translateX(260%);
+        opacity: 0;
+      }
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #bbbbbb;
+      margin-bottom: 6px;
+    }
+
+    iframe {
+      width: 100%;
+      height: 52vh;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #050505;
+      box-shadow:
+        inset 0 0 20px rgba(0, 0, 0, 0.9),
+        0 0 18px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer {
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: #888888;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="orb orb-orange"></div>
+    <div class="orb orb-purple"></div>
+
+    <header>
+      <div class="logo">
+        <div class="logo-main">UltraProxy</div>
+        <div class="logo-tag">XL Mode</div>
+      </div>
+      <div class="badge">Glow Engine • v1.0</div>
+    </header>
+
+    <div class="content">
+      <div class="left">
+        <div>
+          <div class="title">
+            Surf the web in <span>style</span> with a glowing proxy hub.
+          </div>
+          <div class="glow-bar"></div>
+        </div>
+        <p class="subtitle">
+          Enter any URL and route it through your backend proxy. Big UI, bright glow, and smooth motion—no boring tools allowed.
+        </p>
+        <div class="stats">
+          <div class="stat-pill"><strong>XL UI</strong> • oversized controls</div>
+          <div class="stat-pill"><strong>Glow FX</strong> • neon edges</div>
+          <div class="stat-pill"><strong>SFX</strong> • click feedback</div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="panel-header">
+          <div class="panel-title">Proxy Control Panel</div>
+          <div class="status-dot">
+            <span></span> Ready
+          </div>
+        </div>
+
+        <p class="hint">Type a full URL (including https://) and hit launch.</p>
+
+        <label for="urlInput">Target URL</label>
+        <div class="input-row">
+          <input type="url" id="urlInput" placeholder="https://example.com" />
+          <button id="goBtn" class="glow-swipe">Launch</button>
+        </div>
+
+        <iframe id="viewFrame" title="Proxy view"></iframe>
+
+        <div class="footer">
+          Backend endpoint expected at <code>/proxy?url=&lt;encoded&gt;</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simple click SFX -->
+  <audio id="clickSound">
+    <source src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg" type="audio/ogg">
+    <source src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const urlInput = document.getElementById('urlInput');
+    const goBtn = document.getElementById('goBtn');
+    const frame = document.getElementById('viewFrame');
+    const clickSound = document.getElementById('clickSound');
+
+    function playClick() {
+      try {
+        clickSound.currentTime = 0;
+        clickSound.play();
+      } catch (e) {
+        // ignore autoplay issues
+      }
+    }
+
+    function launchProxy() {
+      const target = urlInput.value.trim();
+      if (!target) {
+        alert('Enter a URL first.');
+        return;
+      }
+      playClick();
+      const proxied = '/proxy?url=' + encodeURIComponent(target);
+      frame.src = proxied;
+    }
+
+    goBtn.addEventListener('click', launchProxy);
+
+    urlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        launchProxy();
+      }
+    });
+  </script>
+</body>
+</html>
